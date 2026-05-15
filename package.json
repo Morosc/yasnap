@@ -1,0 +1,88 @@
+import React, { useState, useEffect } from 'react';
+import { CardInfo, ProcessingState, GridPoint } from '../utils/types';
+import { getStorage, setStorage } from '../utils/storage';
+import { STORAGE_KEYS } from '../utils/constants';
+import TabNavigation from './components/TabNavigation';
+import CardInputTab from './components/CardInputTab';
+import GridTab from './components/GridTab';
+import ProcessTab from './components/ProcessTab';
+import ResultsTab from './components/ResultsTab';
+
+type TabType = 'input' | 'grid' | 'process' | 'results';
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState<TabType>('input');
+  const [cardInfo, setCardInfo] = useState<CardInfo | null>(null);
+  const [gridPoints, setGridPoints] = useState<GridPoint[]>([]);
+  const [processingState, setProcessingState] = useState<ProcessingState | null>(null);
+  const [mode, setMode] = useState<'automatic' | 'manual'>('automatic');
+
+  useEffect(() => {
+    loadState();
+  }, []);
+
+  async function loadState() {
+    const [card, grid, state] = await Promise.all([
+      getStorage<CardInfo>(STORAGE_KEYS.CARD_INFO),
+      getStorage<GridPoint[]>(STORAGE_KEYS.GRID_POINTS),
+      getStorage<ProcessingState>(STORAGE_KEYS.PROCESSING_STATE),
+    ]);
+
+    if (card) setCardInfo(card);
+    if (grid) setGridPoints(grid);
+    if (state) {
+      setProcessingState(state);
+      setMode(state.mode);
+    }
+  }
+
+  async function handleCardInput(card: CardInfo) {
+    await setStorage(STORAGE_KEYS.CARD_INFO, card);
+    setCardInfo(card);
+    setActiveTab('grid');
+  }
+
+  async function handleGridGenerated(points: GridPoint[]) {
+    await setStorage(STORAGE_KEYS.GRID_POINTS, points);
+    setGridPoints(points);
+    setActiveTab('process');
+  }
+
+  function handleModeChange(newMode: 'automatic' | 'manual') {
+    setMode(newMode);
+  }
+
+  return (
+    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+      <div className="flex flex-col h-screen">
+        <TabNavigation activeTab={activeTab} onTabChange={setActiveTab} />
+
+        <div className="flex-1 overflow-y-auto">
+          {activeTab === 'input' && cardInfo && (
+            <CardInputTab cardInfo={cardInfo} onCardSubmit={handleCardInput} />
+          )}
+          {activeTab === 'input' && !cardInfo && (
+            <CardInputTab cardInfo={null} onCardSubmit={handleCardInput} />
+          )}
+
+          {activeTab === 'grid' && cardInfo && (
+            <GridTab cardInfo={cardInfo} onGridGenerated={handleGridGenerated} />
+          )}
+
+          {activeTab === 'process' && cardInfo && gridPoints.length > 0 && (
+            <ProcessTab
+              cardInfo={cardInfo}
+              gridPoints={gridPoints}
+              mode={mode}
+              onModeChange={handleModeChange}
+            />
+          )}
+
+          {activeTab === 'results' && processingState && (
+            <ResultsTab processingState={processingState} />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

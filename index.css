@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#2563eb;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#grad)" rx="24"/>
+
+  <!-- Map pin -->
+  <g transform="translate(64, 48)">
+    <path d="M 0 0 C -10 -10 -15 -5 -15 5 C -15 15 0 25 0 25 C 0 25 15 15 15 5 C 15 -5 10 -10 0 0 Z"
+          fill="white" opacity="0.9"/>
+    <circle cx="0" cy="5" r="3" fill="#3b82f6"/>
+  </g>
+
+  <!-- Grid lines -->
+  <g stroke="white" stroke-width="1.5" opacity="0.6">
+    <line x1="32" y1="32" x2="96" y2="96"/>
+    <line x1="96" y1="32" x2="32" y2="96"/>
+    <circle cx="64" cy="80" r="12" fill="none"/>
+  </g>
+
+  <!-- Points on grid -->
+  <circle cx="40" cy="50" r="2" fill="white" opacity="0.8"/>
+  <circle cx="64" cy="45" r="2" fill="white" opacity="0.8"/>
+  <circle cx="88" cy="50" r="2" fill="white" opacity="0.8"/>
+  <circle cx="32" cy="70" r="2" fill="white" opacity="0.8"/>
+  <circle cx="96" cy="70" r="2" fill="white" opacity="0.8"/>
+</svg>
